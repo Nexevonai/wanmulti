@@ -25,6 +25,7 @@ RUN pip3 install --no-cache-dir \
 
 # Ensure compatible xformers/flash-attn pinned to Torch 2.4.1 CU121
 RUN pip3 install -U xformers==0.0.28 --index-url https://download.pytorch.org/whl/cu121 \
+    && pip3 install misaki[en] ninja psutil packaging triton==3.0.0 \
     && pip3 install flash-attn==2.7.4.post1 --no-build-isolation
 
 # Install remaining Python requirements
