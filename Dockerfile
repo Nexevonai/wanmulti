@@ -1,6 +1,11 @@
 # Use an NVIDIA CUDA devel image (has toolchain) and install PyTorch CU121
 FROM nvidia/cuda:12.1.1-cudnn8-devel-ubuntu22.04
 
+# Helpful env for CUDA builds (if attempted)
+ENV CUDA_HOME=/usr/local/cuda \
+    FORCE_CUDA=1 \
+    TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0"
+
 WORKDIR /app
 
 # System dependencies
@@ -25,8 +30,9 @@ RUN pip3 install --no-cache-dir \
 
 # Ensure compatible xformers/flash-attn pinned to Torch 2.4.1 CU121
 RUN pip3 install -U xformers==0.0.28 --index-url https://download.pytorch.org/whl/cu121 \
+    && pip3 install -U setuptools wheel cmake \
     && pip3 install misaki[en] ninja psutil packaging triton==3.0.0 \
-    && pip3 install flash-attn==2.7.4.post1 --no-build-isolation
+    && (pip3 install flash-attn==2.7.4.post1 --no-build-isolation || echo "flash-attn build failed; continuing without it")
 
 # Install remaining Python requirements
 RUN pip3 install --no-cache-dir -r requirements.txt
